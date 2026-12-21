@@ -1,9 +1,12 @@
+import { durablePreview } from "@/lib/durable-preview";
 import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { destroySession, SESSION_COOKIE_NAME } from "@/lib/auth";
 
-export async function POST() {
+export async function POST(req: Request) {
+  const durable = await durablePreview("logout", req);
+  if (durable) return durable;
   const hostedBlock = blockLegacyHostedApi();
   if (hostedBlock) return hostedBlock;
   try {

@@ -1,3 +1,4 @@
+import { durablePreview } from "@/lib/durable-preview";
 import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import crypto from "crypto";
@@ -6,6 +7,8 @@ import { hashPassword, createSession, SESSION_COOKIE_NAME, SESSION_DURATION_DAYS
 import { createBmoniUser } from "@/lib/bmoni";
 
 export async function POST(req: Request) {
+  const durable = await durablePreview("signup", req);
+  if (durable) return durable;
   const hostedBlock = blockLegacyHostedApi();
   if (hostedBlock) return hostedBlock;
   try {

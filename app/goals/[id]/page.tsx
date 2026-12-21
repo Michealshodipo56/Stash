@@ -160,6 +160,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const progress = pct(saved, goal.targetAmount);
   const days = daysLeft(goal.deadline);
   const isGroup = goal.type === "group";
+  const planningPreview = user?.previewOnly || process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled";
   const owner = goalData.owner;
   const isPaused = goal.status === "paused";
   const isClosed = goal.status === "completed" || goal.status === "closed" || goal.status === "withdrawn";
@@ -450,7 +451,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-3 pt-2">
+              {planningPreview ? <p className="text-xs text-[#73756C]">Planning only. No transfers or funding links are available.</p> : <div className="flex items-center gap-3 pt-2">
                 <button
                   disabled={isClosed}
                   onClick={() => setShowDepositModal(true)}
@@ -468,7 +469,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                     Share goal
                   </button>
                 )}
-              </div>
+              </div>}
             </div>
 
             {/* YOUR PROGRESS CARD */}
@@ -650,7 +651,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
           <div className="space-y-6">
             
             {/* FUND THIS GOAL — individual goals only (public VA share) */}
-            {!isGroup && (
+            {!isGroup && !planningPreview && (
             <div className="bg-white rounded-3xl border border-[#E9E8E0] p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-[#17170F]">Fund this goal</h2>
@@ -816,7 +817,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                     </div>
                     <div>
                       <p className="text-xs font-bold text-red-600">Close goal</p>
-                      <p className="text-[10px] text-red-500">Withdraw and end this goal</p>
+                      <p className="text-[10px] text-red-500">{planningPreview ? "End this plan" : "Withdraw and end this goal"}</p>
                     </div>
                   </div>
                   <span className="text-red-400 group-hover:translate-x-1 transition-transform">→</span>
@@ -1096,10 +1097,9 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
               <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-xl">
                 ⚠️
               </div>
-              <h3 className="text-lg font-extrabold text-[#17170F]">Close Goal &amp; Withdraw Funds?</h3>
+              <h3 className="text-lg font-extrabold text-[#17170F]">{planningPreview ? "Close this plan?" : "Close Goal & Withdraw Funds?"}</h3>
               <p className="text-xs text-[#595B52] leading-relaxed">
-                Closing this goal will immediately process your total accumulated balance of{" "}
-                <strong className="text-[#17170F]">{formatNaira(saved)}</strong> back to your linked payout bank account.
+                {planningPreview ? "This plan will no longer display on your dashboard. No money will move." : <>Closing this goal will return {formatNaira(saved)} to your linked payout bank account.</>}
               </p>
 
               <div className="flex gap-2 pt-2">
@@ -1116,7 +1116,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
                   onClick={handleCloseGoal}
                   className="flex-1 rounded-2xl bg-red-600 py-3 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-50"
                 >
-                  {loading ? "Closing..." : "Close & Withdraw 💸"}
+                  {loading ? "Closing..." : planningPreview ? "Close goal" : "Close & Withdraw 💸"}
                 </button>
               </div>
             </motion.div>

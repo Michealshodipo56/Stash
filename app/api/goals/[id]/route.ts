@@ -1,3 +1,4 @@
+import { durablePreview } from "@/lib/durable-preview";
 import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -18,6 +19,8 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const durable = await durablePreview("goal", request, (await context.params).id);
+  if (durable) return durable;
   const hostedBlock = blockLegacyHostedApi();
   if (hostedBlock) return hostedBlock;
   try {
@@ -81,6 +84,8 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const durable = await durablePreview("goal", request, (await context.params).id);
+  if (durable) return durable;
   const hostedBlock = blockLegacyHostedApi();
   if (hostedBlock) return hostedBlock;
   try {
@@ -136,6 +141,8 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const durable = await durablePreview("goal", request, (await context.params).id);
+  if (durable) return durable;
   const hostedBlock = blockLegacyHostedApi();
   if (hostedBlock) return hostedBlock;
   try {

@@ -11,6 +11,7 @@ export interface UserBankAccount {
 export interface UserProfile {
   id: string;
   name: string;
+  previewOnly?: boolean;
   email?: string;
   phone?: string;
   phoneOrEmail?: string;
@@ -170,6 +171,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function loginAsDemo(): Promise<{ success: boolean; error?: string }> {
+    if (process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled") return { success: false, error: "Shared demo accounts are disabled." };
     // Attempt login with pre-seeded demo user
     return login({
       phoneOrEmail: "+2348012345678",

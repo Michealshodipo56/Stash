@@ -31,7 +31,7 @@ function LoginForm() {
     setLoading(false);
 
     if (res.success) {
-      router.push(redirectPath);
+      router.push(/^\/(?![\/\\])[^\\]*$/.test(redirectPath) ? redirectPath : "/dashboard");
     } else {
       setErrorMessage(res.error || "Login failed. Please check your credentials.");
     }

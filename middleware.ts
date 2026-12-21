@@ -26,13 +26,21 @@ function hasValidSessionCookieFormat(cookieValue?: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
+  const preview = process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled" &&
+    process.env.VERCEL_ENV !== "production";
+  if (preview && (/^\/goals\/[^/]+\/fund\/?$/.test(pathname) ||
+    ["/onboarding", "/payouts", "/contributions", "/transactions", "/settings"].some((path) => pathname === path || pathname.startsWith(path + "/")))) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
   // 1. Explicitly allow public goal funding links: /goals/[id]/fund
   if (pathname.includes("/fund")) {
     return NextResponse.next();
   }
 
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const isAuthenticated = hasValidSessionCookieFormat(sessionCookie);
+  const isAuthenticated = preview ?
+    /^[a-f0-9]{64}$/.test(request.cookies.get(request.nextUrl.protocol === "https:" ? "__Host-aidex-preview" : "aidex_preview")?.value ?? "") :
+    hasValidSessionCookieFormat(sessionCookie);
 
   // 2. Check protected routes
   const isProtected = PROTECTED_PREFIXES.some(
@@ -49,9 +57,9 @@ export function middleware(request: NextRequest) {
   }
 
   // 3. If already authenticated and visiting /login or /signup, redirect to dashboard
-  if (isAuthenticated && (pathname === "/login" || pathname === "/signup")) {
+  if (!preview && isAuthenticated && (pathname === "/login" || pathname === "/signup")) {
     const redirectParam = request.nextUrl.searchParams.get("redirect");
-    const target = redirectParam && !redirectParam.startsWith("/login") ? redirectParam : "/dashboard";
+    const target = redirectParam && /^\/(?![\/\\])[^\\]*$/.test(redirectParam) && !redirectParam.startsWith("/login") ? redirectParam : "/dashboard";
     return NextResponse.redirect(new URL(target, request.url));
   }
 

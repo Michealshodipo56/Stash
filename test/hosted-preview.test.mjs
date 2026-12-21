@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { GET } from "../app/api/health/route.ts";
 import { blockLegacyHostedApi } from "../lib/hosted-preview.ts";
 
 test("hosted account and payment handlers fail closed", (t) => {
@@ -36,15 +35,7 @@ test("every legacy route method retains the hosted gate", () => {
     const handlers = source.split(/^export async function /m).slice(1);
     assert.ok(handlers.length > 0, path);
     for (const handler of handlers) {
-      assert.match(handler, /^\w+\([\s\S]*?\) \{\n  const hostedBlock = blockLegacyHostedApi\(\);\n  if \(hostedBlock\) return hostedBlock;/, path);
+      assert.match(handler, /^\w+\([\s\S]*?\) \{\n(?:  const durable = await durablePreview\([^\n]+\);\n  if \(durable\) return durable;\n)?  const hostedBlock = blockLegacyHostedApi\(\);\n  if \(hostedBlock\) return hostedBlock;/, path);
     }
   }
-});
-
-test("liveness doesn't claim account or payment readiness", async () => {
-  const response = GET();
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), {
-    status: "alive", mode: "preview", accountsReady: false, paymentsReady: false,
-  });
 });

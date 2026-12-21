@@ -45,6 +45,11 @@ function SignupForm() {
       return;
     }
 
+    if (result.user?.previewOnly) {
+      router.push("/dashboard");
+      return;
+    }
+
     if (result.bmoniError) {
       setBmoniWarning(
         `Account created, but BMONI onboarding responded: "${result.bmoniError}". You can continue to link your Nigerian bank account.`
@@ -81,7 +86,9 @@ function SignupForm() {
 
               {/* Subtitle */}
               <p className="mt-3 text-sm text-[#595B52] leading-relaxed max-w-sm font-normal">
-                Start individual or group savings goals with automatic payout rails.
+                {process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled"
+                  ? "Use sample details to try private savings plans. Deposits and payouts are disabled."
+                  : "Start individual or group savings goals with automatic payout rails."}
               </p>
             </div>
 
@@ -129,7 +136,9 @@ function SignupForm() {
                 <span>Step 1 of 2: Account Creation</span>
               </div>
               <p className="text-[11px] sm:text-xs text-[#595B52] leading-relaxed font-normal">
-                Creating your account kicks off BMONI non-custodial onboarding, followed by Tier-1 bank verification for instant goal payouts.
+                {process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled"
+                  ? "Do not submit real contact or financial information in this preview."
+                  : "Creating your account kicks off BMONI non-custodial onboarding, followed by Tier-1 bank verification for instant goal payouts."}
               </p>
             </div>
 
@@ -202,7 +211,7 @@ function SignupForm() {
                   <input
                     type={showPassword ? "text" : "password"}
                     required
-                    minLength={6}
+                    minLength={process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled" ? 12 : 6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"

@@ -79,8 +79,8 @@ export default function DashboardPage() {
   }, [user, authLoading, router]);
 
   const userId = user?.id || "";
-  const goals = dashboardData ? dashboardData.goals : (userId ? listActiveGoalsForUser(userId) : []);
-  const summary = dashboardData ? dashboardData.summary : (userId ? dashboardSummary(userId) : {
+  const goals = dashboardData ? dashboardData.goals : (userId && !user?.previewOnly ? listActiveGoalsForUser(userId) : []);
+  const summary = dashboardData ? dashboardData.summary : (userId && !user?.previewOnly ? dashboardSummary(userId) : {
     totalSaved: 0,
     goalCount: 0,
     thisMonth: 0,
@@ -89,8 +89,8 @@ export default function DashboardPage() {
     groupContributors: 0,
     payoutsReceived: 0,
   });
-  const activity = dashboardData ? dashboardData.activity : (userId ? recentActivity(userId, 5) : []);
-  const streak = dashboardData ? dashboardData.streak : (userId ? getStreak(userId) : { days: 0, week: [false, false, false, false, false, false, false] });
+  const activity = dashboardData ? dashboardData.activity : (userId && !user?.previewOnly ? recentActivity(userId, 5) : []);
+  const streak = dashboardData ? dashboardData.streak : (userId && !user?.previewOnly ? getStreak(userId) : { days: 0, week: [false, false, false, false, false, false, false] });
 
   const STATS = [
     { icon: <CreditCard className="h-5 w-5 text-brand-500" />, bg: "bg-brand-50", label: "Total saved", value: formatNaira(summary.totalSaved), sub: `Across ${summary.goalCount} goals` },
@@ -163,7 +163,8 @@ export default function DashboardPage() {
 
         <main className="p-6 space-y-6">
           {/* KYC Alert if not verified */}
-          {!user.isKycVerified && (
+          {user.previewOnly && <p role="status" className="rounded-2xl bg-brand-50 p-4 text-sm text-ink">Planning preview. Use sample information only. Payments and bank verification are disabled.</p>}
+          {!user.isKycVerified && !user.previewOnly && (
             <div className="rounded-2xl border-2 border-brand-300 bg-brand-50/80 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-ink">Action Required: Complete Tier-1 KYC</p>

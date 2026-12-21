@@ -1,8 +1,11 @@
+import { durablePreview } from "@/lib/durable-preview";
 import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import { upsertUser, getUser, allUsers } from "@/lib/store";
 
 export async function GET(req: Request) {
+  const durable = await durablePreview("profile", req);
+  if (durable) return durable;
   const hostedBlock = blockLegacyHostedApi();
   if (hostedBlock) return hostedBlock;
   try {
@@ -19,6 +22,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const durable = await durablePreview("profile", req);
+  if (durable) return durable;
   const hostedBlock = blockLegacyHostedApi();
   if (hostedBlock) return hostedBlock;
   try {

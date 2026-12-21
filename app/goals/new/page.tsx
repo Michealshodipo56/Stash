@@ -35,7 +35,7 @@ export default function NewGoalPage() {
     if (!authLoading) {
       if (!user) {
         router.push("/login?redirect=/goals/new");
-      } else if (!user.isKycVerified) {
+      } else if (!user.isKycVerified && !user.previewOnly) {
         router.push("/onboarding?redirect=/goals/new");
       }
     }
@@ -169,9 +169,7 @@ export default function NewGoalPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: user.id,
-          ownerId: user.id,
-          ownerName: user.name,
+          ...(!user.previewOnly && { userId: user.id, ownerId: user.id, ownerName: user.name }),
           title,
           type: goalType,
           targetAmount: amountNum,
@@ -191,7 +189,7 @@ export default function NewGoalPage() {
     }
   }
 
-  if (authLoading || !user || !user.isKycVerified) {
+  if (authLoading || !user || (!user.isKycVerified && !user.previewOnly)) {
     return (
       <div className="min-h-screen bg-[#FAF9F5] flex items-center justify-center">
         <div className="text-center space-y-3">
@@ -567,6 +565,7 @@ export default function NewGoalPage() {
                     </button>
                     <button
                       type="button"
+                      disabled={user.previewOnly}
                       onClick={() => setGoalType("group")}
                       className={cn(
                         "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs transition-all",
