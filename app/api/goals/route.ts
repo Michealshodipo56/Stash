@@ -1,3 +1,4 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import { getCurrentSessionUser } from "@/lib/auth";
 import {
@@ -10,6 +11,8 @@ import {
 import type { Frequency, GoalType } from "@/lib/types";
 
 export async function GET(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get("userId");
@@ -50,6 +53,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const sessionUser = await getCurrentSessionUser();
     if (!sessionUser) {

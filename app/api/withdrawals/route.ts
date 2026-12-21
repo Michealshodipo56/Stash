@@ -1,7 +1,10 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import { createWithdrawal, castVote, activeWithdrawal } from "@/lib/store";
 
 export async function POST(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const body = await req.json();
     const { action, goalId, requestedBy, reason, vote, voterId, requestId } = body;

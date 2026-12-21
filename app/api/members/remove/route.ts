@@ -1,7 +1,10 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 ﻿import { NextResponse } from "next/server";
 import { removeMemberAndAdjust } from "@/lib/store";
 
 export async function POST(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const { goalId, memberUserId } = await req.json();
     if (!goalId || !memberUserId) {

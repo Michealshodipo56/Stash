@@ -1,7 +1,10 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import { payoutsForUser, getGoal, getUser, listGoalsForUser, payoutsForGoal } from "@/lib/store";
 
 export async function GET(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get("userId");

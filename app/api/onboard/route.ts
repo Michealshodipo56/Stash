@@ -1,9 +1,12 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import { getCurrentSessionUser } from "@/lib/auth";
 import { upsertUser, getUser } from "@/lib/store";
 import { startNigeriaKyc } from "@/lib/bmoni";
 
 export async function POST(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const sessionUser = await getCurrentSessionUser();
     const body = await req.json();

@@ -1,7 +1,10 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextRequest, NextResponse } from "next/server";
 import { addMemberToGoal } from "@/lib/store";
 
 export async function POST(request: NextRequest) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const body = await request.json();
     const { goalId, name, emailOrPhone } = body;

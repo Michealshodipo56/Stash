@@ -1,7 +1,10 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import { upsertUser, getUser, allUsers } from "@/lib/store";
 
 export async function GET(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -16,6 +19,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const body = await req.json();
     const { id, name, phoneOrEmail, phone, email, ninBvn, bankAccount, bmoniUserId, smartWalletId, walletAddress, isKycVerified } = body;

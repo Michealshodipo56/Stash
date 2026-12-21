@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:push": "npm exec --yes --package=drizzle-kit@0.31.8 -- drizzle-kit push --config=drizzle.config.cjs",
+    "db:studio": "npm exec --yes --package=drizzle-kit@0.31.8 -- drizzle-kit studio --config=drizzle.config.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.123.0",

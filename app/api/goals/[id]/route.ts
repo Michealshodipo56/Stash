@@ -1,3 +1,4 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextRequest, NextResponse } from "next/server";
 import {
   getGoal,
@@ -17,6 +18,8 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const { id } = await context.params;
     const goal = getGoal(id);
@@ -78,6 +81,8 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const { id } = await context.params;
     const goal = getGoal(id);
@@ -131,6 +136,8 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const { id } = await context.params;
     const goal = getGoal(id);

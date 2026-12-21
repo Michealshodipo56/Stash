@@ -1,8 +1,11 @@
+import { blockLegacyHostedApi } from "@/lib/hosted-preview";
 import { NextResponse } from "next/server";
 import { getUserByEmailOrPhone } from "@/lib/store";
 import { verifyPassword, createSession, SESSION_COOKIE_NAME, SESSION_DURATION_DAYS } from "@/lib/auth";
 
 export async function POST(req: Request) {
+  const hostedBlock = blockLegacyHostedApi();
+  if (hostedBlock) return hostedBlock;
   try {
     const body = await req.json();
     const { phoneOrEmail, password } = body;
