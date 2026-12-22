@@ -31,6 +31,7 @@ export interface SignupInput {
   email?: string;
   phone?: string;
   password: string;
+  inviteCode?: string;
 }
 
 export interface LoginInput {
@@ -171,7 +172,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function loginAsDemo(): Promise<{ success: boolean; error?: string }> {
-    if (process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled") return { success: false, error: "Shared demo accounts are disabled." };
+    if (process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled" || process.env.NEXT_PUBLIC_AIDEX_PLANNING_ONLY === "enabled") return { success: false, error: "Shared demo accounts are disabled." };
     // Attempt login with pre-seeded demo user
     return login({
       phoneOrEmail: "+2348012345678",

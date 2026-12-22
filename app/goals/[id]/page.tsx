@@ -160,7 +160,7 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   const progress = pct(saved, goal.targetAmount);
   const days = daysLeft(goal.deadline);
   const isGroup = goal.type === "group";
-  const planningPreview = user?.previewOnly || process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled";
+  const planningPreview = user?.previewOnly || process.env.NEXT_PUBLIC_AIDEX_PLANNING_ONLY === "enabled" || process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled";
   const owner = goalData.owner;
   const isPaused = goal.status === "paused";
   const isClosed = goal.status === "completed" || goal.status === "closed" || goal.status === "withdrawn";

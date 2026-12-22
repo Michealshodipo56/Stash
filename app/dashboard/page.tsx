@@ -163,7 +163,7 @@ export default function DashboardPage() {
 
         <main className="p-6 space-y-6">
           {/* KYC Alert if not verified */}
-          {user.previewOnly && <p role="status" className="rounded-2xl bg-brand-50 p-4 text-sm text-ink">Planning preview. Use sample information only. Payments and bank verification are disabled.</p>}
+          {user.previewOnly && <p role="status" className="rounded-2xl bg-brand-50 p-4 text-sm text-ink">Planning only. Aidex doesn’t hold funds. Deposits, withdrawals and bank linking are unavailable.</p>}
           {!user.isKycVerified && !user.previewOnly && (
             <div className="rounded-2xl border-2 border-brand-300 bg-brand-50/80 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>

@@ -26,8 +26,9 @@ function hasValidSessionCookieFormat(cookieValue?: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  const preview = process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled" &&
-    process.env.VERCEL_ENV !== "production";
+  const planning = process.env.NEXT_PUBLIC_AIDEX_PLANNING_ONLY === "enabled";
+  const preview = planning || (process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW === "enabled" &&
+    process.env.VERCEL_ENV !== "production");
   if (preview && (/^\/goals\/[^/]+\/fund\/?$/.test(pathname) ||
     ["/onboarding", "/payouts", "/contributions", "/transactions", "/settings"].some((path) => pathname === path || pathname.startsWith(path + "/")))) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
@@ -39,11 +40,11 @@ export function middleware(request: NextRequest) {
 
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const isAuthenticated = preview ?
-    /^[a-f0-9]{64}$/.test(request.cookies.get(request.nextUrl.protocol === "https:" ? "__Host-aidex-preview" : "aidex_preview")?.value ?? "") :
+    /^[a-f0-9]{64}$/.test(request.cookies.get(planning ? "__Host-aidex-planning" : request.nextUrl.protocol === "https:" ? "__Host-aidex-preview" : "aidex_preview")?.value ?? "") :
     hasValidSessionCookieFormat(sessionCookie);
 
   // 2. Check protected routes
-  const isProtected = PROTECTED_PREFIXES.some(
+  const isProtected = (preview && pathname.startsWith("/goals/")) || PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 

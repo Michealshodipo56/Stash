@@ -3,6 +3,7 @@
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { PlanningEntry } from "@/app/components/PlanningEntry";
 import { ArrowRight, Lock, Eye, EyeOff, ShieldCheck, AlertCircle } from "lucide-react";
 import { Logo } from "@/app/components/Logo";
 import { useAuth } from "@/app/context/AuthContext";
@@ -180,6 +181,7 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+  if (process.env.NEXT_PUBLIC_AIDEX_PLANNING_ONLY === "enabled") return <PlanningEntry />;
   return (
     <Suspense fallback={<div className="min-h-screen bg-[#F7F6F1] flex items-center justify-center text-sm text-[#595B52]">Loading...</div>}>
       <LoginForm />

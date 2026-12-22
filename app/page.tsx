@@ -65,6 +65,30 @@ function FadeUp({
 export default function LandingPage() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  if (process.env.NEXT_PUBLIC_AIDEX_PLANNING_ONLY === "enabled") {
+    return <main className="min-h-screen bg-[#f7f6f1] px-6 text-[#17170f]">
+      <header className="mx-auto flex max-w-6xl items-center justify-between py-6">
+        <Logo className="text-3xl" />
+        <Link href="/login" className="rounded-full border border-[#17170f] px-5 py-2 text-sm font-semibold">Sign in</Link>
+      </header>
+      <section className="mx-auto grid max-w-6xl gap-10 py-20 md:grid-cols-[1.3fr_1fr] md:items-center md:py-32">
+        <div className="space-y-5">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#557d26]">Private savings planner</p>
+          <h1 className="max-w-xl text-5xl font-extrabold tracking-tight md:text-7xl">Give your next goal a plan.</h1>
+          <p className="max-w-md text-base text-[#595b52]">Set a target, choose a date, and see what to set aside each week or month. Your plans are private.</p>
+          <Link href="/signup" className="inline-flex rounded-full bg-[#17170f] px-6 py-3 font-semibold text-white">Use an invitation</Link>
+          <p className="text-sm text-[#595b52]">Planning only. Aidex doesn’t hold money or connect to your bank.</p>
+        </div>
+        <div className="space-y-5 rounded-[2rem] bg-[#e3efc8] p-8">
+          <p className="text-sm font-semibold">Example plan</p>
+          <p className="text-3xl font-bold">A new laptop</p>
+          <p className="text-xl">₦120,000 goal · 6 months</p>
+          <p className="border-t border-[#afc68c] pt-4 text-sm">Set aside ₦20,000 each month.</p>
+        </div>
+      </section>
+    </main>;
+  }
+
   return (
     <div className="min-h-screen text-[#17170F] font-sans selection:bg-[#d0e8a4] selection:text-[#17170F] overflow-x-hidden">
       {/* ── TOP SECTION WRAPPER (#FAF9F5) ──────────────── */}

@@ -13,32 +13,40 @@ const dummyHash = "00000000000000000000000000000000:" + "0".repeat(128);
 type Row = Record<string, unknown>;
 type Body = Record<string, unknown>;
 type Query = (query: string, params?: unknown[]) => Promise<Row[]>;
-type Preview = { query: Query; origin: string; secure: boolean; cookie: string };
+type Preview = { query: Query; origin: string; secure: boolean; cookie: string; planning: boolean };
 
 class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
 function setup(): Preview | null {
-  if (process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW !== "enabled" ||
+  const planning = process.env.NEXT_PUBLIC_AIDEX_PLANNING_ONLY === "enabled";
+  const mode = process.env.AIDEX_PLANNING_MODE;
+  const environment = process.env.VERCEL_ENV;
+  if (planning) {
+    if ((mode !== "production" || environment !== "production") &&
+        (mode !== "staging" || environment !== "preview")) return null;
+  } else if (process.env.NEXT_PUBLIC_AIDEX_DURABLE_PREVIEW !== "enabled" ||
       process.env.AIDEX_FALLBACK_MODE !== "isolated-preview" ||
-      process.env.VERCEL_ENV === "production" ||
-      (process.env.VERCEL && process.env.VERCEL_ENV !== "preview")) return null;
-  const connection = process.env.AIDEX_FALLBACK_DATABASE_URL;
-  const configuredOrigin = process.env.AIDEX_FALLBACK_ORIGIN;
+      environment === "production" || (process.env.VERCEL && environment !== "preview")) return null;
+  const connection = planning ? process.env.AIDEX_PLANNING_DATABASE_URL : process.env.AIDEX_FALLBACK_DATABASE_URL;
+  const configuredOrigin = planning ? process.env.AIDEX_PLANNING_ORIGIN : process.env.AIDEX_FALLBACK_ORIGIN;
+  const database = planning ? (mode === "production" ? "/aidex_planning" : "/aidex_planning_staging") : "/aidex_fallback";
   if (!connection || !configuredOrigin) return null;
   try {
     const url = new URL(connection);
     const origin = new URL(configuredOrigin);
     const secure = origin.protocol === "https:";
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
-    if (url.pathname !== "/aidex_fallback" || !["postgres:", "postgresql:"].includes(url.protocol) ||
-        origin.origin !== configuredOrigin || (!secure && (!local || process.env.VERCEL))) return null;
+    if (url.pathname !== database || !["postgres:", "postgresql:"].includes(url.protocol) ||
+        origin.origin !== configuredOrigin || (planning && (!secure || local || !!origin.port)) ||
+        (!secure && (!local || process.env.VERCEL))) return null;
     const sql = neon(connection, { fetchOptions: { cache: "no-store" } });
     return {
       query: async (statement, params) => (await sql.query(statement, params)) as Row[],
       origin: origin.origin, secure,
-      cookie: secure ? "__Host-aidex-preview" : "aidex_preview",
+      planning,
+      cookie: planning ? "__Host-aidex-planning" : secure ? "__Host-aidex-preview" : "aidex_preview",
     };
   } catch { return null; }
 }
@@ -51,7 +59,8 @@ export async function previewReady(): Promise<boolean> {
       "SELECT to_regclass('aidex_preview.accounts') IS NOT NULL AND " +
       "to_regclass('aidex_preview.sessions') IS NOT NULL AND " +
       "to_regclass('aidex_preview.goals') IS NOT NULL AND " +
-      "to_regclass('aidex_preview.auth_budget') IS NOT NULL AS ready",
+      "to_regclass('aidex_preview.auth_budget') IS NOT NULL" +
+      (config.planning ? " AND to_regclass('aidex_preview.invites') IS NOT NULL" : "") + " AS ready",
     );
     return row?.ready === true;
   } catch { return false; }
@@ -161,30 +170,42 @@ async function saveSession(config: Preview, raw: string, owner: unknown) {
 }
 
 async function signup(req: Request, config: Preview) {
-  if (process.env.AIDEX_FALLBACK_SIGNUP !== "enabled") throw new ApiError(403, "Preview sign-up is disabled.");
+  if (!config.planning && process.env.AIDEX_FALLBACK_SIGNUP !== "enabled") throw new ApiError(403, "Preview sign-up is disabled.");
   const data = await body(req);
   const name = value(data.name, 100), address = email(data.email), number = phone(data.phone);
   if (!name || (!address && !number) || (data.email && !address) || (data.phone && !number)) {
     throw new ApiError(400, "Enter a name and a valid email or phone number.");
   }
   // The hosted preview is invite-only at the deployment layer; this caps password work and writes.
+  const invite = typeof data.inviteCode === "string" ? data.inviteCode.trim().toLowerCase() : "";
+  if (config.planning && (!address || data.phone || !/^[0-9a-f]{64}$/.test(invite))) {
+    throw new ApiError(400, "Enter the email and code from your invitation.");
+  }
   await spend(config, "signup", 12, 60);
+  if (config.planning && address) await spend(config, "invite:" + tokenHash(address), 6, 900);
   const pass = password(data.password, 12);
   const raw = randomBytes(32).toString("hex");
+  const params = [randomUUID(), name, address, number, await hash(pass), tokenHash(raw), TTL];
   const [row] = await config.query(
-    "WITH created AS (INSERT INTO aidex_preview.accounts (id,name,email,phone,password_hash)" +
-    " VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING " + publicColumns + ")," +
+    (config.planning ?
+      "WITH claimed AS (UPDATE aidex_preview.invites SET consumed_at=now() " +
+      "WHERE email=$3 AND token_hash=$8 AND consumed_at IS NULL AND expires_at>now() RETURNING email), " +
+      "created AS (INSERT INTO aidex_preview.accounts (id,name,email,phone,password_hash) " +
+      "SELECT $1::uuid,$2,email,$4,$5 FROM claimed ON CONFLICT DO NOTHING RETURNING " + publicColumns + ")," :
+      "WITH created AS (INSERT INTO aidex_preview.accounts (id,name,email,phone,password_hash)" +
+      " VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING " + publicColumns + "),") +
     " authenticated AS (INSERT INTO aidex_preview.sessions (token_hash,account_id,expires_at)" +
     " SELECT $6,id,now()+$7*interval '1 second' FROM created) SELECT * FROM created",
-    [randomUUID(), name, address, number, await hash(pass), tokenHash(raw), TTL],
+    config.planning ? [...params,tokenHash(invite)] : params,
   );
-  if (!row) throw new ApiError(409, "Could not create an account with these details.");
+  if (!row) throw new ApiError(config.planning ? 403 : 409, config.planning ?
+    "This invitation is invalid or expired." : "Could not create an account with these details.");
   return setToken(json({ success: true, user: safeUser(row) }, 201), config, raw);
 }
 
 async function login(req: Request, config: Preview) {
   const data = await body(req);
-  const address = email(data.phoneOrEmail), number = address ? null : phone(data.phoneOrEmail);
+  const address = email(data.phoneOrEmail), number = address || config.planning ? null : phone(data.phoneOrEmail);
   const identity = address || number;
   if (!identity) throw new ApiError(400, INVALID_LOGIN);
   const pass = password(data.password, 1);
@@ -238,6 +259,9 @@ export async function durablePreview(
   const config = setup();
   if (!config) return null; // The caller's existing hosted safety gate must run next.
   try {
+    if (config.planning && req.headers.get("host")?.toLowerCase() !== new URL(config.origin).host) {
+      throw new ApiError(421, "Open Aidex using its configured site address.");
+    }
     if (!["GET", "HEAD"].includes(req.method) && req.headers.get("origin") !== config.origin) {
       throw new ApiError(403, "Request origin is not allowed.");
     }
