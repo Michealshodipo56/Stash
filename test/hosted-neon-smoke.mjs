@@ -5,7 +5,7 @@ const req=async(path,method='GET',data,cookie)=>{const r=await fetch('http://127
 const make=async()=>{const fixture={name:'Aidex QA',email:'aidex-qa-'+randomUUID()+'@example.test',password:randomBytes(24).toString('hex')};const [status,v,raw]=await req('/api/auth/signup','POST',fixture);good(status===201&&v?.user?.id&&raw?.includes('HttpOnly')&&raw.includes('Secure'));ids.push(v.user.id);return {id:v.user.id,email:fixture.email,password:fixture.password,c:raw.split(';')[0]};};
 try{
 const parsed=new URL(db);good(process.env.VERCEL_ENV==='preview'&&process.env.AIDEX_FALLBACK_MODE==='isolated-preview'&&parsed.pathname==='/aidex_fallback'&&parsed.username==='aidex_qa_app'&&new URL(origin).protocol==='https:');
-sql=neon(db);stage='server';proc=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',String(port)],{stdio:'ignore',env:{...process.env,AIDEX_FALLBACK_SIGNUP:'enabled'});
+sql=neon(db);stage='server';proc=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',String(port)],{stdio:'ignore',env:{...process.env,AIDEX_FALLBACK_SIGNUP:'enabled'}});
 let health=null;for(let i=0;i<36;i++){health=await req('/api/health').catch(()=>null);if(health?.[0]===200)break;if(proc.exitCode!==null)break;await sleep(300);}
 good(health?.[1]?.accountsReady===true&&health?.[1]?.paymentsReady===false);
 stage='signup';const a=await make(),b=await make();stage='login';const login=await req('/api/auth/login','POST',{phoneOrEmail:a.email,password:a.password});good(login[0]===200&&login[2]);const c=login[2].split(';')[0];
