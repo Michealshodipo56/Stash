@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Runtime store, backups, and private recovery inputs
+/data/
+/recovery-inputs/

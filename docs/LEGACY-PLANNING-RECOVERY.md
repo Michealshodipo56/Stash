@@ -15,8 +15,27 @@ accounts, and old contact/profile values do not prove ownership. Never restore
 old sessions, password hashes, bank/KYC/provider/wallet fields, withdrawals,
 payouts or contribution ledger entries from a prototype store.
 
+## Public repository incident
+
+The tracked runtime snapshot was removed from this review branch only. That does
+not erase it from main, older commits, forks, clones, caches, or deployment
+artifacts. Do not send the file, print its values, use the historical records
+as fixtures, or bring it into a commit. Keep any authoritative backup separate
+and private.
+
+Repository owner: **restrict the repository or make it private first** to reduce
+further public access. Review exposure privately; revoke confirmed real legacy
+sessions and exposed credentials, require password resets for affected accounts
+without treating password changes as session revocation, and assess confirmed
+bank or identity-field exposure under the applicable incident process. Do not
+publish affected records in an issue or log. After access is contained, review
+main, deployment artifacts, clones and forks; coordinate any history cleanup
+with GitHub Support and collaborators. Access restriction or a history rewrite
+cannot recall previously downloaded copies. No history has been rewritten here.
+
 ## Offline triage
 
+Keep exports and owner mappings outside the checkout, with owner-only access.
 Run **node scripts/recover-plans.mjs /private/path/to/verified-export.json**.
 This prints only counts, works without account/database credentials, and does not
 write data. A candidate is an active/paused individual plan with a known unique
