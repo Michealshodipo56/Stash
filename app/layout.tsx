@@ -16,9 +16,28 @@ const inter = Inter({
   display: "swap",
 });
 
+const shareTitle = `${BRAND.name} — Private savings planner`;
+const shareDescription =
+  "Give your next goal a plan. Set a target, choose a date, and see what to set aside each week or month. Planning only — no bank linking or money handling.";
+
 export const metadata: Metadata = {
-  title: `${BRAND.name} — ${BRAND.tagline}`,
-  description: BRAND.description,
+  metadataBase: new URL("https://aidex-web.vercel.app"),
+  title: shareTitle,
+  description: shareDescription,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: BRAND.name,
+    title: shareTitle,
+    description: shareDescription,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: shareTitle,
+    description: shareDescription,
+    images: ["/opengraph-image"],
+  },
 };
 
 export default function RootLayout({
